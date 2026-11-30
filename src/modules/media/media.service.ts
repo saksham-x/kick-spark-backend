@@ -10,7 +10,7 @@ import { ServiceModel } from '../services/service.model';
 import { TeamMemberModel } from '../team/team.model';
 import { inspectImage } from './imageInspector';
 import { MediaModel, type Media } from './media.model';
-import { getStorageProvider } from './storage';
+import { getStorageProvider, getStorageProviderByName } from './storage';
 
 export interface UploadInput {
   buffer: Buffer;
@@ -108,6 +108,6 @@ export async function deleteMedia(id: string) {
     });
   }
 
-  await getStorageProvider().delete(media.storageKey);
+  await getStorageProviderByName(media.provider).delete(media.storageKey);
   await media.deleteOne();
 }

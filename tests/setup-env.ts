@@ -13,6 +13,8 @@ process.env.MAX_FILE_SIZE_MB = '1';
 process.env.BCRYPT_SALT_ROUNDS = '4';
 process.env.ENABLE_API_DOCS = 'false';
 process.env.COOKIE_SECURE = 'false';
+// Tests never call Cloudinary, even if the developer's .env enables it.
+process.env.STORAGE_PROVIDER = 'local';
 
 const dbName = new URL(process.env.MONGODB_URI).pathname.slice(1);
 if (!dbName.includes('test')) {

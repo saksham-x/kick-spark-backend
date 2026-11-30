@@ -46,11 +46,24 @@ const envSchema = z
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
     CONTACT_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),
     API_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(1000),
+
+    STORAGE_PROVIDER: z.enum(['local', 'cloudinary']).default('local'),
+    CLOUDINARY_CLOUD_NAME: z.string().trim().optional().default(''),
+    CLOUDINARY_API_KEY: z.string().trim().optional().default(''),
+    CLOUDINARY_API_SECRET: z.string().trim().optional().default(''),
+    CLOUDINARY_FOLDER: z.string().trim().regex(/^[\w/-]*$/, 'Use letters, numbers, -, _ and /').optional().default('kickspark'),
   })
   .refine((v) => v.JWT_ACCESS_SECRET !== v.JWT_REFRESH_SECRET, {
     message: 'JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be different',
     path: ['JWT_REFRESH_SECRET'],
-  });
+  })
+  .refine(
+    (v) => v.STORAGE_PROVIDER !== 'cloudinary' || (v.CLOUDINARY_CLOUD_NAME && v.CLOUDINARY_API_KEY && v.CLOUDINARY_API_SECRET),
+    {
+      message: 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are required when STORAGE_PROVIDER=cloudinary',
+      path: ['STORAGE_PROVIDER'],
+    },
+  );
 
 const parsed = envSchema.safeParse(process.env);
 

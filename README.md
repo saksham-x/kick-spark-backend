@@ -111,7 +111,12 @@ tests/             Vitest + Supertest suites
 
 `POST /admin/media` (multipart field `file`, optional `alt`) accepts JPEG, PNG and WebP. The type is detected from the file's **magic bytes**, not the client's declared type. Files get random server-generated names, are written with path-traversal checks and are served from `/uploads` with `nosniff`. Deleting media that is still referenced by a service, team member, blog post (image or body) or the About page returns `409` with the list of references.
 
-To add a cloud provider, implement `StorageProvider` (`src/modules/media/storage/storage.types.ts`) and return it from `getStorageProvider()`.
+Two providers are built in, selected with `STORAGE_PROVIDER`:
+
+- `local` (default): files are written to `UPLOAD_DIR` and served from `/uploads`.
+- `cloudinary`: files go to Cloudinary through its signed upload API, using `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` and an optional `CLOUDINARY_FOLDER` (default `kickspark`). Use this on hosts with temporary disks such as Render. Each media record remembers its provider, so files uploaded before a switch can still be deleted.
+
+To add another provider, implement `StorageProvider` (`src/modules/media/storage/storage.types.ts`) and return it from `getStorageProvider()`.
 
 ## Testing
 
